@@ -126,3 +126,71 @@ html[data-mode="dark"] .academic-filter-fields select { color-scheme:dark; }
 .academico-filtro select + .pointer-events-none { color:var(--muted); }
 .academic-filter-fields select + .pointer-events-none > svg,
 .academico-filtro select + .pointer-events-none > svg { width:1rem; height:1rem; max-width:1rem; fill:currentColor; }
+
+/* Catálogo de kits */
+.kit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 385px), 1fr));
+  gap: 16px;
+}
+.panol-page .kit-grid > .kit-card { margin-top: 0; }
+.kit-card { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.kit-heading { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.kit-heading h2 { margin: 0; font-size: 1.15rem; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.kit-heading p { margin: 4px 0 0; color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.kit-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; color: var(--brand); background: var(--brand-soft); }
+.kit-edit { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; border-radius: 8px; font-size: .875rem; }
+.kit-edit:hover { background: var(--surface-muted); }
+.kit-content { display: grid; gap: 10px; }
+.kit-stock { padding: 4px 9px; font-size: .875rem; }
+.kit-description { margin: 0; color: var(--muted); font-size: .925rem; white-space: pre-line; overflow-wrap: anywhere; }
+.kit-content h3 { margin: 3px 0 0; font-size: .9rem; font-weight: 650; }
+.kit-components { margin: 0; padding: 0; list-style: none; }
+.kit-components li { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; font-size: .9rem; }
+.kit-components li + li { border-top: 1px solid var(--border); }
+.kit-components li span { overflow-wrap: anywhere; }
+.kit-components strong { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kit-order { display: flex; margin-top: auto; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+.kit-quantity { display: grid; gap: 4px; width: 7.5rem; }
+.kit-quantity label { font-size: .875rem; font-weight: 600; }
+.kit-quantity input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+@media (max-width: 460px) {
+  .kit-card { padding: 14px; }
+  .kit-edit { padding-inline: 4px; min-height: 44px; }
+}
+@media (max-width: 350px) {
+  .kit-order .button { flex: 1 1 100%; }
+}
+
+/* Detalle de solicitudes del informe académico */
+.academic-report-table { min-width: 830px; }
+.academic-report-table :is(th, td) { padding: 14px 16px; vertical-align: top; }
+.academic-report-table thead { background: var(--surface-muted); }
+.academic-report-table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface) 60%, var(--surface-muted)); }
+.academic-report-table tbody tr:hover { background: var(--brand-soft); }
+.academic-report-table tbody tr:last-child td { border-bottom: 1px solid var(--border); }
+.academic-report-detail { min-width: 236px; width: 25%; }
+.academic-report-number { text-align: end; font-variant-numeric: tabular-nums; }
+.academic-report-meta { margin: 3px 0 0; color: var(--muted); }
+.academic-report-dates { display: grid; gap: 3px; margin: 0; }
+.academic-report-dates > div, .academic-report-events li > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.academic-report-dates dt { color: var(--muted); }
+.academic-report-dates dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.academic-report-history { margin-top: 8px; border-radius: 8px; }
+.academic-report-history > summary { background: var(--page); }
+.academic-report-history > summary:hover { background: var(--surface-muted); }
+.academic-report-events { margin: 0; padding: 4px 8px; list-style: none; }
+.academic-report-events li { padding: 7px 0; border-top: 1px solid var(--border); }
+.academic-report-events li span, .academic-report-events li p { color: var(--muted); }
+.academic-report-events li span { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.academic-report-events li a { font-weight: 600; }
+.academic-report-events li p { margin: 2px 0 0; }

@@ -88,11 +88,11 @@ class AccesoSinCorreoTests(TestCase):
 
     def test_ayuda_del_login_no_es_submit_ni_formulario_de_correo(self):
         response = self.client.get(reverse("account_login"))
-        self.assertContains(response, '<details class="auth-recovery">')
+        self.assertContains(response, '<details class="disclosure auth-recovery">')
         self.assertContains(response, "¿Olvidaste tu contraseña?")
         self.assertContains(response, "comunícate con el administrador")
         self.assertNotContains(response, f'href="{self.paths[0]}"')
         html = response.content.decode()
         self.assertLess(
-            html.index("</form>"), html.index('<details class="auth-recovery">')
+            html.index("</form>"), html.index('<details class="disclosure auth-recovery">')
         )

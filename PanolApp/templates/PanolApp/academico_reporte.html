@@ -11,6 +11,52 @@
   <p role="status" data-estado-filtros></p>
   <aside class="academic-note"><strong>Cómo leer este informe</strong><p>La frecuencia cuenta solicitudes, no unidades. Las entregas se muestran por separado y las solicitudes de estudiantes se distinguen de las del docente.</p>{% if desconocidos %}<p>{{ desconocidos }} solicitudes anteriores no tienen equipamiento previsto registrado y se muestran fuera de la comparación.</p>{% endif %}</aside>
 </section>
-<section class="panel"><div class="table-region" tabindex="0" role="region" aria-label="Resultados académicos"><table class="activity-table"><thead><tr><th>Docente / contexto</th><th>Artículo / pauta</th><th>Solicitudes / unidades</th><th>Entregas / unidades</th><th>Fechas y detalle</th></tr></thead><tbody>{% for r in objetos %}<tr><td>{{ r.docencia }}<p>Origen: {{ r.origen }}</p></td><td>{{ r.articulo }}<p>{{ r.pauta }} · revisión {{ r.revision }}</p></td><td>{{ r.veces }} / {{ r.unidades }}<p>{{ r.dias }} fechas necesarias distintas</p></td><td>{{ r.entregas }} / {{ r.entregadas }}</td><td>Última solicitud: {{ r.ultima|date:'d/m/Y'|default:'Nunca' }}<p>Última entrega: {{ r.ultima_entrega|date:'d/m/Y'|default:'Nunca' }}</p><details><summary>Ver solicitudes y estados</summary>{% for p in r.pedidos %}<p><a href="{% url 'panol:solicitud' p.0 %}">SOL-{{ p.0 }}</a> · {{ p.1 }} unidades · {{ p.2|date:'d/m/Y' }} · {{ p.3 }}</p>{% empty %}<p>Sin solicitudes.</p>{% endfor %}</details></td></tr>{% empty %}<tr><td colspan="5">Sin resultados para los filtros. Revisa la configuración de pautas y docentes.</td></tr>{% endfor %}</tbody></table></div>{% include 'PanolApp/paginacion.html' %}</section>
+<section class="panel">
+  <div class="table-region" tabindex="0" role="region" aria-label="Resultados académicos">
+    <table class="activity-table academic-report-table">
+      <thead>
+        <tr>
+          <th scope="col">Docente / contexto</th>
+          <th scope="col">Artículo / pauta</th>
+          <th scope="col" class="academic-report-number">Solicitudes / unidades</th>
+          <th scope="col" class="academic-report-number">Entregas / unidades</th>
+          <th scope="col" class="academic-report-detail">Fechas y detalle</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in objetos %}
+          <tr>
+            <td>{{ r.docencia }}<p class="academic-report-meta">Origen: {{ r.origen }}</p></td>
+            <td>{{ r.articulo }}<p class="academic-report-meta">{{ r.pauta }} · revisión {{ r.revision }}</p></td>
+            <td class="academic-report-number">{{ r.veces }} / {{ r.unidades }}<p class="academic-report-meta">{{ r.dias }} {% if r.dias == 1 %}fecha necesaria distinta{% else %}fechas necesarias distintas{% endif %}</p></td>
+            <td class="academic-report-number">{{ r.entregas }} / {{ r.entregadas }}</td>
+            <td>
+              <dl class="academic-report-dates">
+                <div><dt>Última solicitud</dt><dd>{{ r.ultima|date:'d/m/Y'|default:'Nunca' }}</dd></div>
+                <div><dt>Última entrega</dt><dd>{{ r.ultima_entrega|date:'d/m/Y'|default:'Nunca' }}</dd></div>
+              </dl>
+              <details class="disclosure academic-report-history">
+                <summary><span>Ver solicitudes y estados</span>{% include 'components/icons/chevron_abajo.html' %}</summary>
+                <ul class="academic-report-events">
+                  {% for p in r.pedidos %}
+                    <li>
+                      <div><a href="{% url 'panol:solicitud' p.0 %}">SOL-{{ p.0 }}</a><span>{{ p.2|date:'d/m/Y' }}</span></div>
+                      <p>{{ p.1 }} {% if p.1 == 1 %}unidad{% else %}unidades{% endif %} · {{ p.3 }}</p>
+                    </li>
+                  {% empty %}
+                    <li>Sin solicitudes.</li>
+                  {% endfor %}
+                </ul>
+              </details>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">Sin resultados para los filtros. Revisa la configuración de pautas y docentes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% include 'PanolApp/paginacion.html' %}
 {% endblock %}
 {% block javascript %}{{ block.super }}<script src="{% static 'panol/academico_filtros.js' %}" defer></script>{% endblock %}

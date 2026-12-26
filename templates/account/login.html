@@ -21,8 +21,8 @@
         {% slot body %}{% csrf_token %}{{ form|crispy }}{{ redirect_field }}{% endslot %}
         {% slot actions %}{% include 'components/btn/button.html' with button_text='Iniciar sesión' button_class='prominent login' %}{% endslot %}
       {% endelement %}
-      <details class="auth-recovery">
-        <summary>¿Olvidaste tu contraseña?</summary>
+      <details class="disclosure auth-recovery">
+        <summary><span>¿Olvidaste tu contraseña?</span>{% include 'components/icons/chevron_abajo.html' %}</summary>
         <p>Para restablecer tu contraseña, comunícate con el administrador de la plataforma.</p>
       </details>
     {% endif %}

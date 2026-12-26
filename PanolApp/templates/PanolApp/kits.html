@@ -1,7 +1,60 @@
 {% extends 'PanolApp/base.html' %}
 {% block descripcion %}Cada kit reúne artículos del inventario. Las existencias se calculan por sus componentes.{% endblock %}
-{% block acciones %}{% if operador %}<a class="button" href="{% url 'panol:kit_nuevo' %}">Preparar kit</a>{% endif %}<a class="button secondary" href="{% url 'panol:carrito' %}">Mi carrito</a>{% endblock %}
+{% block acciones %}
+  {% if operador %}<a class="button" href="{% url 'panol:kit_nuevo' %}">Preparar kit</a>{% endif %}
+  <a class="button secondary" href="{% url 'panol:carrito' %}">Mi carrito</a>
+{% endblock %}
 {% block panol_content %}
-{% for objeto in objetos %}<section class="panel"><header class="panel-heading"><div><h2>{{ objeto.nombre }}</h2><p>{{ objeto.codigo }} · {{ objeto.disponibilidad }} kit(s) disponibles ahora{% if not objeto.activo %} · Deshabilitado{% endif %}</p></div>{% if operador %}<a class="button secondary" href="{% url 'panol:kit_editar' objeto.pk %}">Editar kit</a>{% endif %}</header><p class="panol-summary">{{ objeto.descripcion }}</p><ul class="panol-list">{% for componente in objeto.componentes.all %}<li>{{ componente.cantidad }} × {{ componente.articulo.nombre }}</li>{% endfor %}</ul>
-{% if objeto.activo %}<form method="post" action="{% url 'panol:carrito' %}" class="panol-toolbar form-panel">{% csrf_token %}<input type="hidden" name="accion" value="agregar"><input type="hidden" name="kit" value="{{ objeto.pk }}"><input type="hidden" name="version" value="{{ version }}"><label for="kit-{{ objeto.pk }}">Cantidad de kits</label><input id="kit-{{ objeto.pk }}" name="cantidad" type="number" min="1" max="9999" value="1" required><button class="button" type="submit">Agregar al carrito</button></form>{% endif %}</section>{% empty %}<section class="panel panol-summary"><p>No hay kits preparados.{% if operador %} Crea uno con artículos del inventario.{% endif %}</p></section>{% endfor %}
-{% include 'PanolApp/paginacion.html' %}{% endblock %}
+  {% if objetos %}
+    <div class="kit-grid">
+      {% for objeto in objetos %}
+        {% with total=objeto.disponibilidad %}
+          <section class="panel kit-card" aria-labelledby="kit-titulo-{{ objeto.pk }}">
+            <header class="kit-heading">
+              <span class="kit-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M8 10v4m8-4v4"/></svg>
+              </span>
+              <div>
+                <h2 id="kit-titulo-{{ objeto.pk }}">{{ objeto.nombre }}</h2>
+                <p>{{ objeto.codigo }}</p>
+              </div>
+              {% if operador %}
+                <a class="text-link kit-edit" href="{% url 'panol:kit_editar' objeto.pk %}">Editar kit</a>
+              {% endif %}
+            </header>
+            <div class="kit-content">
+              {% if not objeto.activo %}<span class="badge kit-stock">Deshabilitado</span>
+              {% elif total == 0 %}<span class="badge warning kit-stock">Sin existencias</span>
+              {% else %}<span class="badge success kit-stock">{{ total }} disponible{{ total|pluralize }}</span>{% endif %}
+              {% if objeto.descripcion %}<p class="kit-description">{{ objeto.descripcion }}</p>{% endif %}
+              <h3>Componentes</h3>
+              <ul class="kit-components">
+                {% for componente in objeto.componentes.all %}
+                  <li><span>{{ componente.articulo.nombre }}</span><strong>× {{ componente.cantidad }}</strong></li>
+                {% empty %}
+                  <li>Sin componentes registrados.</li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% if objeto.activo %}
+              <form method="post" action="{% url 'panol:carrito' %}" class="kit-order">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="agregar">
+                <input type="hidden" name="kit" value="{{ objeto.pk }}">
+                <input type="hidden" name="version" value="{{ version }}">
+                <div class="kit-quantity">
+                  <label for="kit-{{ objeto.pk }}">Cantidad de kits</label>
+                  <input id="kit-{{ objeto.pk }}" name="cantidad" type="number" min="1" max="9999" value="1" required>
+                </div>
+                <button class="button" type="submit">Agregar al carrito</button>
+              </form>
+            {% endif %}
+          </section>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="panel panol-summary"><p>No hay kits preparados.{% if operador %} Crea uno con artículos del inventario.{% endif %}</p></section>
+  {% endif %}
+  {% include 'PanolApp/paginacion.html' %}
+{% endblock %}
