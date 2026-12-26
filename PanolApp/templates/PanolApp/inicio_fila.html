@@ -1,0 +1,43 @@
+{% with materiales=documento.lineas.all %}
+<tr role="row">
+  <th scope="row" role="rowheader">
+    <a class="inicio-folio" href="{{ ficha }}" data-vista-rapida="{% if documentos_prestamos %}Préstamo{% else %}Solicitud{% endif %}" aria-haspopup="dialog" aria-controls="inicio-detalle">{{ documento }}</a>
+    <template>
+      <div class="inicio-detalle-cabecera">
+        <p class="inicio-persona">
+          <span class="inicio-avatar" aria-hidden="true">{{ persona.first_name|default:persona.username|slice:":1"|upper }}{{ persona.last_name|slice:":1"|upper }}</span>
+          <span><strong>{{ persona.get_full_name|default:persona.username }}</strong>
+            <small>{% if documentos_prestamos %}Beneficiario{% else %}{{ documento.get_tipo_display }}{% endif %}</small>
+          </span>
+        </p>
+        {% include 'PanolApp/inicio_estado.html' %}
+      </div>
+      <dl class="inicio-fechas">
+        {% if documentos_prestamos %}
+          <div><dt>Vencimiento</dt><dd>{{ documento.fecha_limite|date:"d/m/Y" }}</dd></div>
+          <div><dt>Entrega</dt><dd>{{ documento.entregado|date:"d/m/Y H:i" }}</dd></div>
+        {% else %}
+          <div><dt>Fecha necesaria</dt><dd>{{ documento.fecha_necesaria|date:"d/m/Y" }}</dd></div>
+          <div><dt>Ingreso</dt><dd>{{ documento.creada|date:"d/m/Y H:i" }}</dd></div>
+        {% endif %}
+      </dl>
+      <section><h3>Motivo</h3><p>{{ documento.motivo|linebreaksbr }}</p></section>
+      <section><h3>Materiales</h3><ul class="inicio-materiales">
+        {% for material in materiales %}
+          <li><span class="inicio-simbolo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5v9l-9 5-9-5V8l9-5ZM3 8l9 5 9-5m-9 5v9"/></svg>
+          </span><span>{{ material.nombre }}</span><strong>× {{ material.cantidad }}</strong></li>
+        {% empty %}<li>Sin materiales registrados.</li>{% endfor %}
+      </ul></section>
+      {% if not documentos_prestamos and documento.estado == 'aprobada' %}
+        <p>El inventario se descuenta al confirmar la entrega física.</p>
+      {% endif %}
+      <a class="button secondary full inicio-detalle-accion" href="{{ ficha }}">Abrir {% if documentos_prestamos %}préstamo{% else %}solicitud{% endif %}</a>
+    </template>
+  </th>
+  <td role="cell" class="inicio-tabla-persona"><span class="inicio-persona"><span class="inicio-avatar" aria-hidden="true">{{ persona.first_name|default:persona.username|slice:":1"|upper }}{{ persona.last_name|slice:":1"|upper }}</span>{{ persona.get_full_name|default:persona.username }}</span></td>
+  <td role="cell" class="inicio-tabla-materiales">{{ materiales.0.nombre|default:"—" }}{% if materiales|length > 1 %} <small class="text-muted">+{{ materiales|length|add:"-1" }}</small>{% endif %}</td>
+  <td role="cell" class="inicio-fecha"><span class="inicio-movil-campo">{% if documentos_prestamos %}Vencimiento{% else %}Ingreso{% endif %} · </span>{{ fecha|date:"d/m/Y" }}</td>
+  <td role="cell" class="inicio-tabla-estado">{% include 'PanolApp/inicio_estado.html' %}</td>
+</tr>
+{% endwith %}

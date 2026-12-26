@@ -19,17 +19,17 @@ a { text-underline-offset: .2em; }
 .identity img { width: 44px; height: 44px; object-fit: contain; }
 .identity strong { font-size: 17px; font-weight: 650; }
 .identity small { display: block; color: var(--muted); font-size: 12px; }
-.nav-main { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 28px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--control-border) transparent; }
+.nav-main { display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 18px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--control-border) transparent; }
 .nav-main > * { flex-shrink: 0; }
 .nav-main::-webkit-scrollbar { width: 6px; }
 .nav-main::-webkit-scrollbar-thumb { background: var(--control-border); border-radius: 6px; }
 .nav-main::-webkit-scrollbar-track { background: transparent; }
 .nav-section { display: grid; gap: 5px; list-style: none; margin: 0; padding: 0; }
-.nav-heading { padding: 0 12px; font-size: 12px; color: var(--muted); margin: 0 0 8px; }
-.nav-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 12px; border-radius: 8px; border-left: 3px solid transparent; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; transition: background-color var(--motion-fast), color var(--motion-fast); }
+.nav-heading { padding: 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .065em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.nav-link { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; transition: background-color var(--motion-fast), color var(--motion-fast); }
 .nav-link svg { width: 20px; height: 20px; flex: none; }
 .nav-link:hover { color: var(--ink); background: var(--surface-muted); }
-.nav-link[aria-current="page"] { background: var(--brand-soft); border-left-color: var(--brand); color: var(--brand); }
+.nav-link[aria-current="page"] { background: var(--brand-soft); color: var(--brand); }
 .nav-footer { margin-top: auto; padding-top: 24px; border-top: 1px solid var(--border); }
 .nav-footer button { width: 100%; background: transparent; text-align: left; }
 .topbar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; min-height: 64px; padding: 12px 16px; gap: 16px; border-bottom: 1px solid var(--border); background: var(--surface); }

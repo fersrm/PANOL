@@ -1,0 +1,3 @@
+<span class="badge inicio-badge {% if documentos_prestamos %}{% if documento.vencido %}danger{% elif documento.cerrado %}success{% else %}inicio-info{% endif %}{% elif documento.estado == 'pendiente' %}warning{% elif documento.estado == 'aprobada' or documento.estado == 'entregada' %}success{% elif documento.estado == 'rechazada' %}danger{% endif %}">
+  {% if documentos_prestamos and documento.vencido %}Vencido · {% endif %}{{ estado }}
+</span>

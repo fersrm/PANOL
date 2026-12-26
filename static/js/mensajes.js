@@ -1,8 +1,17 @@
 (() => {
-  function container() {
-    let root = document.querySelector(".notifications");
-    if (!root) { root = document.createElement("div"); root.className = "notifications"; root.setAttribute("aria-label", "Notificaciones"); document.body.append(root); }
-    return root;
+  const root = document.querySelector(".notifications");
+  if (!root) return;
+
+  function icono(nombre, clase) {
+    const namespace = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(namespace, "svg");
+    const use = document.createElementNS(namespace, "use");
+    if (clase) svg.setAttribute("class", clase);
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    use.setAttribute("href", root.dataset.iconos + "#" + nombre);
+    svg.append(use);
+    return svg;
   }
   function prepare(toast, kind) {
     toast.dataset.kind = kind;
@@ -26,8 +35,11 @@
     const copy = document.createElement("div"); copy.className = "toast-copy";
     const heading = document.createElement("strong"); heading.textContent = title || titles[kind];
     const body = document.createElement("p"); body.textContent = String(text ?? "");
-    const close = document.createElement("button"); close.type = "button"; close.className = "toast-close"; close.setAttribute("aria-label", "Cerrar notificación"); close.textContent = "✕";
-    copy.append(heading, body); toast.append(copy, close); prepare(toast, kind); container().append(toast);
+    const close = document.createElement("button"); close.type = "button"; close.className = "toast-close"; close.setAttribute("aria-label", "Cerrar notificación"); close.append(icono("error"));
+    copy.append(heading, body);
+    toast.append(icono(kind, "toast-icon"), copy, close);
+    prepare(toast, kind);
+    root.append(toast);
   };
   for (const kind of Object.keys(titles)) window[kind] = (text) => window.createToast(kind, null, titles[kind], text);
   document.querySelectorAll("[data-toast-type]").forEach((toast) => {

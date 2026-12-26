@@ -1,0 +1,57 @@
+{% if documentos_error %}
+  <div data-documentos-fragmento data-error>
+    <header class="panel-heading"><h2 id="inicio-documentos-titulo">Documentos</h2></header>
+    <p class="panel-note">Los documentos no están disponibles en este momento.</p>
+  </div>
+{% else %}
+  <div data-documentos-fragmento data-tipo="{{ documentos_tipo }}" data-estado="{{ documentos_estado }}">
+    <header class="panel-heading inicio-tabla-cabecera">
+      <div class="inicio-pestanas">
+        <h2 id="inicio-documentos-titulo">Documentos recientes</h2>
+        <nav aria-label="Tipo de documento">
+          <a href="{% url 'Home' %}?tipo=solicitudes" data-filtro-inicio data-control="solicitudes"
+             {% if not documentos_prestamos %}aria-current="true"{% endif %}>Solicitudes</a>
+          <a href="{% url 'Home' %}?tipo=prestamos" data-filtro-inicio data-control="prestamos"
+             {% if documentos_prestamos %}aria-current="true"{% endif %}>Préstamos</a>
+        </nav>
+      </div>
+      {% if documentos_prestamos %}{% url 'panol:prestamos' as listado %}{% else %}{% url 'panol:solicitudes' as listado %}{% endif %}
+      <a class="text-link inicio-enlace" href="{{ listado }}?estado={{ documentos_estado|urlencode }}&amp;q={{ documentos_buscar|urlencode }}">Ver listado {% include 'components/icons/chevron_derecha.html' %}</a>
+    </header>
+    <form class="inicio-filtros" action="{% url 'Home' %}" method="get" aria-label="Filtrar documentos">
+      <input type="hidden" name="tipo" value="{{ documentos_tipo }}">
+      <input type="search" name="q" aria-label="Buscar folio, persona o artículo" placeholder="Folio, persona o artículo"
+             maxlength="200" value="{{ documentos_buscar }}">
+      <select name="estado" aria-label="Estado">
+        <option value="">Todos los estados</option>
+        {% for valor, etiqueta in documentos_estados %}
+          <option value="{{ valor }}"{% if valor == documentos_estado %} selected{% endif %}>{{ etiqueta }}</option>
+        {% endfor %}
+      </select>
+      <button class="button secondary" type="submit">Filtrar</button>
+      <a class="text-link" href="{% url 'Home' %}?tipo={{ documentos_tipo }}" data-filtro-inicio data-control="limpiar">Limpiar</a>
+    </form>
+    <div class="table-region" role="region" aria-label="Documentos del pañol" tabindex="0">
+      <table class="activity-table inicio-tabla" role="table">
+        <thead role="rowgroup">
+          <tr role="row"><th scope="col">Folio</th><th scope="col">{% if documentos_prestamos %}Beneficiario{% else %}Solicitante{% endif %}</th>
+            <th scope="col">Materiales</th><th scope="col">{% if documentos_prestamos %}Vencimiento{% else %}Fecha de ingreso{% endif %}</th><th scope="col">Estado</th></tr>
+        </thead>
+        <tbody role="rowgroup">
+          {% for documento in documentos_filas %}
+            {% if documentos_prestamos %}
+              {% url 'panol:prestamo' documento.pk as ficha %}
+              {% include 'PanolApp/inicio_fila.html' with persona=documento.beneficiario fecha=documento.fecha_limite estado=documento.estado %}
+            {% else %}
+              {% url 'panol:solicitud' documento.pk as ficha %}
+              {% include 'PanolApp/inicio_fila.html' with persona=documento.propietario fecha=documento.creada estado=documento.get_estado_display %}
+            {% endif %}
+          {% empty %}
+            <tr role="row"><td colspan="5" class="inicio-vacio">No hay documentos para estos filtros.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="panel-note inicio-recuento" data-recuento>Se muestran {{ documentos_filas|length }} de {{ documentos_total }}.</p>
+  </div>
+{% endif %}

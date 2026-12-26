@@ -29,7 +29,12 @@ from .models import (
     Solicitud,
 )
 from .permissions import puede_operar, puede_solicitar
-from .selectors import prestamos_visibles, solicitudes_visibles
+from .selectors import (
+    estados_documentos,
+    filtrar_documentos,
+    prestamos_visibles,
+    solicitudes_visibles,
+)
 
 
 def token(user, accion):
@@ -479,45 +484,14 @@ class DocumentosView(PanolView):
 
     def get(self, request):
         filtro = forms.FiltroForm(request.GET or None)
-        filtro.fields["estado"].choices += (
-            [("abierto", "Abiertos"), ("cerrado", "Cerrados"), ("vencido", "Vencidos")]
-            if self.prestamos
-            else list(Solicitud.Estado.choices)
-        )
+        filtro.fields["estado"].choices += estados_documentos(self.prestamos)
         qs = (
             prestamos_visibles(request.user)
             if self.prestamos
             else solicitudes_visibles(request.user)
         )
         if request.GET and filtro.is_valid():
-            data = filtro.cleaned_data
-            campo_fecha = "entregado__date" if self.prestamos else "creada__date"
-            for campo, sufijo in (("desde", "gte"), ("hasta", "lte")):
-                if data.get(campo):
-                    qs = qs.filter(**{f"{campo_fecha}__{sufijo}": data[campo]})
-            if data.get("estado"):
-                if self.prestamos:
-                    qs = qs.filter(cerrado=data["estado"] == "cerrado")
-                    if data["estado"] == "vencido":
-                        qs = qs.filter(fecha_limite__lt=timezone.localdate())
-                else:
-                    qs = qs.filter(estado=data["estado"])
-            if data.get("q"):
-                q = data["q"]
-                persona = "beneficiario" if self.prestamos else "propietario"
-                cond = Q(**{f"{persona}__username__icontains": q}) | Q(
-                    lineas__nombre__icontains=q
-                )
-                if self.prestamos:
-                    numero = q.upper().removeprefix("PRE-")
-                    if numero.isascii() and numero.isdecimal() and len(numero) < 18:
-                        cond |= Q(pk=int(numero))
-                else:
-                    cond |= Q(folio__icontains=q.upper().removeprefix("SOL-"))
-                    numero = q.upper().removeprefix("SOL-")
-                    if numero.isascii() and numero.isdecimal() and len(numero) < 18:
-                        cond |= Q(pk=int(numero))
-                qs = qs.filter(cond).distinct()
+            qs = filtrar_documentos(qs, self.prestamos, filtro.cleaned_data)
         elif request.GET and not filtro.is_valid():
             qs = qs.none()
         return self.page(

@@ -20,10 +20,14 @@
     tooltip: { trigger: "axis", backgroundColor: color("--surface"), borderColor: line, textStyle: { color: ink }, confine: true },
     legend: { data: ["Entregas", "Recepciones"], textStyle: { color: muted }, top: 14 },
     toolbox: { show: true, right: 16, top: 44, feature: { magicType: { show: true, type: ["line", "bar"], title: { line: "Ver líneas", bar: "Ver barras" } }, restore: { show: true, title: "Restablecer" }, saveAsImage: { show: true, title: "Guardar imagen" } }, iconStyle: { borderColor: muted } },
-    grid: { left: 46, right: 46, bottom: 32, top: 98, containLabel: true },
+    grid: { left: 46, right: 26, bottom: 24, top: 87, containLabel: true },
     xAxis: { type: "category", data: datos.dias, axisLabel: { color: muted }, axisLine: { lineStyle: { color: line } }, axisTick: { show: false } },
     yAxis: { type: "value", min: 0, minInterval: 1, axisLabel: { color: muted }, splitLine: { lineStyle: { color: line } } },
-    series: [{ name: "Entregas", type: "bar", data: datos.entregas, itemStyle: { borderRadius: [3,3,0,0] } }, { name: "Recepciones", type: "line", data: datos.devoluciones }]
+    series: [{ name: "Entregas", type: "line", data: datos.entregas,
+        showSymbol: false, lineStyle: { width: 2.5 }, areaStyle: { opacity: 0.08 },
+        itemStyle: { borderRadius: [3, 3, 0, 0] } }, { name: "Recepciones", type: "line", data: datos.devoluciones,
+        showSymbol: false, lineStyle: { width: 2.5, type: "dashed" },
+        itemStyle: { borderRadius: [3, 3, 0, 0] } }]
   };
   chart.setOption(options);
   const observer = new ResizeObserver(() => chart.resize()); observer.observe(element);

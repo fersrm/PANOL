@@ -1,10 +1,10 @@
 {% extends 'components/Layout/base_extendido.html' %}
 {% load static humanize %}
 {% block head_title %}Inicio{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'panol/panol.css' %}?v=009-3">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'panol/panol.css' %}?v=009-3"><link rel="stylesheet" href="{% static 'panol/inicio.css' %}?v=013-5">{% endblock %}
 {% block content_main %}
-<div class="page-heading">
-  <div><h1>Pañol de informática</h1><p>Revisa los préstamos, las solicitudes y la actividad de la plataforma.</p></div>
+<div class="page-heading inicio-heading">
+  <div><h1>Pañol de informática</h1><p>{{ actualizado_en|date:"l j \d\e F \d\e Y"|capfirst }}</p></div>
   <div class="heading-actions">
     {% if puede_cambiar_modo %}
     <form action="{% url 'VisualMode' %}" method="post" class="visual-mode-form">
@@ -24,11 +24,12 @@
       {% endif %}
     </form>
     {% endif %}
-    {% if puede_usar_panol %}<a href="{% url 'panol:carrito' %}" class="button">Preparar pedido</a>{% endif %}<a href="{% url 'User' %}" class="button secondary">Ver usuarios</a>
+    {% if puede_usar_panol %}<a href="{% url 'panol:carrito' %}" class="button">Preparar pedido</a>{% endif %}<a href="{% url 'User' %}" class="button secondary inicio-usuarios-escritorio">Ver usuarios</a>
   </div>
 </div>
-<section class="panel" aria-labelledby="tablaUsuarios">
-  <header class="panel-heading"><div><h2 id="tablaUsuarios">Últimos usuarios que iniciaron sesión</h2><p id="tablaUsuariosConectados">Últimos cinco accesos de cuentas habilitadas.</p></div><span class="badge success">{{ usuarios_con_actividad }} con actividad reciente</span></header>
+{% include 'PanolApp/dashboard.html' %}
+<section class="panel inicio-accesos" aria-labelledby="tablaUsuarios">
+  <header class="panel-heading"><div><h2 id="tablaUsuarios">Últimos usuarios que iniciaron sesión</h2><p id="tablaUsuariosConectados">Últimos cinco accesos de cuentas habilitadas.</p></div><span class="badge success">{{ usuarios_con_actividad }} con actividad reciente</span><a class="text-link inicio-usuarios-movil" href="{% url 'User' %}">Ver usuarios</a></header>
   <p class="px-6 py-3 text-sm text-muted lg:hidden">Desliza la tabla para ver el cargo y la actividad.</p>
   <div class="table-region" role="region" aria-labelledby="tablaUsuarios" tabindex="0">
     <table class="activity-table" aria-describedby="tablaUsuariosConectados"><thead><tr><th scope="col">Usuario</th><th scope="col">Cargo</th><th scope="col">Último acceso</th><th scope="col">Actividad</th></tr></thead><tbody>
@@ -38,6 +39,5 @@
   </div>
   <p class="panel-note">Actividad reciente: registro durante los últimos {{ actividad_minutos }} minutos. Es una aproximación; no confirma que el usuario siga conectado.</p>
 </section>
-{% include 'PanolApp/dashboard.html' %}
 {% endblock %}
-{% block javascript %}<script defer src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js" integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD" crossorigin="anonymous"></script><script defer src="{% static 'js/grafico_home.js' %}?v=009"></script>{% endblock %}
+{% block javascript %}<script defer nonce="{{ request.csp_nonce }}" src="https://cdn.jsdelivr.net/npm/echarts@6.1.0/dist/echarts.min.js" integrity="sha384-C2iskrW/uPW46KzOjrvJIQo4YkV8lkD+QS0CrDN18IIPIpT/g2USu8bTP3nvmIAD" crossorigin="anonymous"></script><script defer src="{% static 'js/grafico_home.js' %}?v=013"></script><script defer src="{% static 'panol/inicio.js' %}?v=013-5"></script>{% endblock %}

@@ -887,3 +887,50 @@ class InterfazPermisosTests(Base):
         self.assertContains(response, "Resumen del pañol no disponible")
         self.assertContains(response, "Últimos usuarios que iniciaron sesión")
         self.assertNotContains(response, 'id="panol-grafico"')
+
+
+class InicioRedisenadoTests(Base):
+    def test_fragmento_filtra_estado_folio_y_propiedad(self):
+        propia = self.solicitar()
+        ajena = self.solicitar(actor=self.otra)
+        services.resolver_solicitud(self.admin, ajena.pk, True, "Autorizada")
+        self.client.force_login(self.persona)
+        fragmento = {"fragmento": "documentos", "estado": "pendiente"}
+        respuesta = self.client.get(reverse("Home"), fragmento)
+        self.assertContains(respuesta, str(propia))
+        self.assertNotContains(respuesta, str(ajena))
+        self.assertIn("no-store", respuesta["Cache-Control"])
+        self.assertContains(respuesta, "Materiales")
+
+        self.client.force_login(self.admin)
+        fragmento.update(estado="aprobada", q=str(ajena))
+        respuesta = self.client.get(reverse("Home"), fragmento)
+        self.assertContains(respuesta, str(ajena))
+        self.assertNotContains(respuesta, str(propia))
+        fragmento["q"] = "sin coincidencias"
+        self.assertContains(
+            self.client.get(reverse("Home"), fragmento),
+            "No hay documentos para estos filtros.",
+        )
+
+    def test_indicador_vencidos_excluye_abiertos_al_dia(self):
+        vencido = self.prestar()
+        vigente = self.prestar()
+        Prestamo.objects.filter(pk=vencido.pk).update(
+            fecha_limite=timezone.localdate() - timedelta(days=1)
+        )
+        self.client.force_login(self.admin)
+        params = {"tipo": "prestamos", "estado": "vencido"}
+        response = self.client.get(reverse("Home"), params)
+        self.assertContains(response, str(vencido))
+        self.assertNotContains(response, str(vigente))
+        self.assertContains(response, reverse("panol:inventario") + "?bajo=1")
+        self.assertContains(
+            response, f'<a href="{reverse("User")}" class="nav-link"'
+        )
+
+    def test_fragmento_respeta_acceso_al_panol(self):
+        url = reverse("Home") + "?fragmento=documentos"
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.sin_perfil)
+        self.assertEqual(self.client.get(url).status_code, 403)
