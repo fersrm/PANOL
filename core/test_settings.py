@@ -5,12 +5,16 @@ import tempfile
 from pathlib import Path
 
 from .common_settings import *
+from .common_settings import _csp_policy
 
 SECRET_KEY = "clave-exclusiva-y-no-secreta-para-pruebas"
 DEBUG = False
 ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1", "[::1]"]
 CSRF_TRUSTED_ORIGINS = []
 INTERNAL_IPS = []
+
+CONTENT_SECURITY_POLICY = _csp_policy
+CONTENT_SECURITY_POLICY_REPORT_ONLY = None
 
 SECURE_PROXY_SSL_HEADER = None
 SECURE_SSL_REDIRECT = False

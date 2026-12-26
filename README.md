@@ -37,7 +37,7 @@ Sin instalar el esquema, Inicio informa que el resumen del pañol no está dispo
 
 ## Instalar
 
-Versión verificada: **Python 3.12.16 y Django 5.2.18 LTS**. `.python-version` registra el runtime esperado; no actualiza automáticamente un Python ya instalado. Clona el proyecto:
+Versión verificada: **Python 3.12.16 y Django 5.2.19 LTS**. `.python-version` registra el runtime esperado; no actualiza automáticamente un Python ya instalado. Clona el proyecto:
 
 ```bash
 git clone --depth 1 --single-branch --branch main https://github.com/fersrm/PANOL.git
@@ -60,7 +60,7 @@ Para actualizar una instalación existente, conserva el entorno anterior y valid
 
 El runtime local descargado para ese entorno está en `.work-panol/python`; consérvalo mientras uses `.venv-produccion`, o recrea el entorno sobre una instalación estable de Python 3.12.16. Ninguno de esos directorios se publica en Git.
 
-`requirements.txt` fija 51 paquetes de aplicación, herramientas, opcionales y transitivas, con hashes SHA-256 de sus distribuciones de PyPI para Windows/Linux. Conserva los hashes al actualizar; `pip freeze` por sí solo no los regenera. Tailwind 4.3.0 usa un binario standalone, sin npm/Node.js. Su CSS compilado se conserva en `theme/static/css/dist/styles.css`.
+`requirements.txt` fija 52 paquetes de aplicación, herramientas, opcionales y transitivas, con hashes SHA-256 de sus distribuciones de PyPI para Windows/Linux. Conserva los hashes al actualizar; `pip freeze` por sí solo no los regenera. Tailwind 4.3.0 usa un binario standalone, sin npm/Node.js. Su CSS compilado se conserva en `theme/static/css/dist/styles.css`.
 
 ## Configuración de cada instalación
 
@@ -106,6 +106,16 @@ Las variables anteriores se leen en `core/settings.py`. La base se selecciona en
 
 La configuración confía en `HTTP_X_FORWARDED_PROTO=https`. Comprueba que el proxy del destino establezca ese encabezado y controle los valores enviados por el cliente. Las pruebas usan `core.test_settings`, que no lee `.env`; no uses esos settings para servir la aplicación.
 
+### CSP y caché HTTP
+
+Django bloquea recursos que la política CSP no autoriza. Durante una comprobación temporal, `CSP_REPORT_ONLY=True` muestra infracciones en la consola del navegador sin bloquearlas con esta política. Usa `CSP_REPORT_ONLY=False` o deja la variable ausente para activar el bloqueo.
+
+Django envía `Cache-Control: no-store` en HTML y respuestas sensibles. Si Nginx o una CDN sirven archivos directamente, comprueba sus propias reglas de caché y acceso para fotos de perfil en `/media/`. Aplica la caché pública únicamente a assets públicos y conserva las cabeceras de protección al reenviar respuestas de Django.
+
+### Confirmación de acceso en 2FA
+
+allauth 65.22.1 pide confirmar el acceso al activar o desactivar TOTP y al generar nuevos códigos de recuperación, incluso tras un inicio de sesión reciente. Pañol admite la contraseña y, si ya tienes MFA, un código de la aplicación autenticadora o un código de recuperación.
+
 ## Instalación del esquema y cuenta inicial
 
 La configuración normal usa SQLite en `db.sqlite3`. Sobre una **instalación nueva y una base vacía**, prepara tablas y la cuenta inicial:
@@ -135,7 +145,7 @@ python manage.py makemigrations --check --dry-run --settings=core.test_settings
 python manage.py test UsuarioApp homeApp PanolApp --noinput --settings=core.test_settings
 ```
 
-`core.test_settings` no lee `.env`: utiliza SQLite en memoria, correo/caché locales y archivos temporales. La suite verificada contiene 127 pruebas: 82 de la base/acceso y 45 del pañol, incluidas recuperación administrativa sin correo, concurrencia, navegación y migración/reversión ficticia. El workflow pasó actionlint y las pruebas también se comprobaron en GitHub Actions. Consulta las ejecuciones de cada commit en [CI Django](https://github.com/fersrm/PANOL/actions/workflows/ci.yml). Las pruebas no aplican migraciones a tu base existente ni despliegan el proyecto.
+`core.test_settings` usa SQLite en memoria, correo y caché locales, y archivos temporales. La suite local verificada contiene 158 pruebas, incluidas las regresiones de CSP y caché HTTP, reautenticación MFA, recuperación administrativa sin correo, concurrencia y migración/reversión ficticia. Puedes consultar las ejecuciones de cada commit en [CI Django](https://github.com/fersrm/PANOL/actions/workflows/ci.yml).
 
 ## Preparar el servidor
 

@@ -87,6 +87,25 @@ class CompatibilidadLoginTests(TestCase):
         self.assertTrue(response.context["form"].errors)
         self.assertNotIn("_auth_user_id", self.client.session)
 
+    def test_reautenticacion_conserva_los_metodos_sin_enviar_codigos(self):
+        from allauth.account.models import EmailAddress
+        from django.core import mail
+
+        user = User.objects.create_user(
+            "confirmacion", "confirmacion@example.test", "Ficticia-login-2026!"
+        )
+        EmailAddress.objects.create(
+            user=user, email=user.email, primary=True, verified=True
+        )
+        self.client.force_login(user)
+        code_url = reverse("account_request_reauthentication_code")
+        self.assertNotContains(
+            self.client.get(reverse("account_reauthenticate")), code_url
+        )
+        response = self.client.post(code_url, {"email": user.email})
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(mail.outbox)
+
 
 class MigracionesAllauthTests(TransactionTestCase):
     old_targets = [

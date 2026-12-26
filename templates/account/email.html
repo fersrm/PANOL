@@ -1,6 +1,6 @@
 {% extends "account/Layout/base_simple.html" %}
 {% load tailwind_filters %}
-{% load allauth i18n %}
+{% load allauth i18n static %}
 
 {% block head_title %}
   {% trans 'E-mail Addresses' %}
@@ -45,7 +45,7 @@
         {% endfor %}
       {% endslot %}
       {% slot actions %}
-        <div class="buttonHolder flex gap-2 py-3">
+        <div class="buttonHolder flex gap-2 py-3" data-confirm-email-removal="{% translate 'Do you really want to remove the selected e-mail address?' %}">
 
           {% include "components/btn/button.html" with button_name="action_primary" button_text="Hacer primario" %}
           {% include "components/btn/button.html" with button_name="action_send" button_text="Reenviar verificación" button_class="secondary" %}
@@ -76,17 +76,5 @@
 {% endblock %}
 
 {% block javascript %}
-  <script type="text/javascript">
-    (function () {
-      let message= "{% trans 'Do you really want to remove the selected e-mail address?' %}"
-      let actions= document.getElementsByName('action_remove')
-      if (actions.length) {
-        actions[0].addEventListener('click', function (e) {
-          if (!confirm(message)) {
-            e.preventDefault()
-          }
-        })
-      }
-    })()
-  </script>
+  <script defer src="{% static 'js/account-email.js' %}"></script>
 {% endblock %}

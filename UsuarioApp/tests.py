@@ -1,6 +1,7 @@
 import sys
 from io import BytesIO
 from unittest.mock import patch
+from urllib.parse import urlencode
 
 from allauth.account.adapter import get_adapter
 from allauth.account.models import EmailAddress
@@ -41,6 +42,11 @@ from UsuarioApp.views import (
 
 PASSWORD = "CalidadBase-2026-Segura!"
 NEW_PASSWORD = "Renovada-2026-Fuerte!"
+
+
+def reauthentication_url(destination):
+    params = urlencode({"next": destination})
+    return f"{reverse('account_reauthenticate')}?{params}"
 
 
 class BaseUsuariosTestCase(TestCase):
@@ -470,13 +476,24 @@ class AdministracionUsuariosTests(BaseUsuariosTestCase):
             reverse("account_login"),
             {"login": self.target.username, "password": PASSWORD},
         )
-        setup = browser.get(reverse("mfa_activate_totp"))
+        activate_url = reverse("mfa_activate_totp")
+        self.assertRedirects(
+            browser.get(activate_url),
+            reauthentication_url(activate_url),
+            fetch_redirect_response=False,
+        )
+        setup = browser.post(
+            reverse("account_reauthenticate"),
+            {"password": PASSWORD, "next": activate_url},
+            follow=True,
+        )
+        self.assertEqual(setup.request["PATH_INFO"], activate_url)
         secret = setup.context["form"].secret
         code = totp.format_hotp_value(
             totp.hotp_value(secret, next(totp.yield_hotp_counters_from_time()))
         )
         self.assertEqual(
-            browser.post(reverse("mfa_activate_totp"), {"code": code}).status_code, 302
+            browser.post(activate_url, {"code": code}).status_code, 302
         )
         before = list(Authenticator.objects.filter(user=self.target).values())
         self.assertEqual(self.client.post(self.url, self.payload()).status_code, 302)
@@ -1188,8 +1205,19 @@ class RenovacionCuentaTests(BaseUsuariosTestCase):
             reverse("account_login"), {"login": actor.username, "password": PASSWORD}
         )
         activate_url = reverse("mfa_activate_totp")
-        setup = self.client.get(activate_url)
+        self.assertRedirects(
+            self.client.get(activate_url),
+            reauthentication_url(activate_url),
+            fetch_redirect_response=False,
+        )
+        self.assertFalse(Authenticator.objects.filter(user=actor).exists())
+        setup = self.client.post(
+            reverse("account_reauthenticate"),
+            {"password": PASSWORD, "next": activate_url},
+            follow=True,
+        )
         self.assertEqual(setup.status_code, 200)
+        self.assertEqual(setup.request["PATH_INFO"], activate_url)
         self.assertContains(setup, 'name="csrfmiddlewaretoken"')
         self.assertContains(setup, "data:image/svg+xml;base64,")
         secret = setup.context["form"].secret
@@ -1217,6 +1245,7 @@ class RenovacionCuentaTests(BaseUsuariosTestCase):
             self.assertContains(index, reverse(route))
         recovery = self.client.get(reverse("mfa_view_recovery_codes"))
         self.assertEqual(recovery.status_code, 200)
+        self.assertIn("no-store", recovery["Cache-Control"])
         self.assertEqual(
             len(recovery.context["unused_codes"]), settings.MFA_RECOVERY_CODE_COUNT
         )
@@ -1225,6 +1254,7 @@ class RenovacionCuentaTests(BaseUsuariosTestCase):
         download = self.client.get(reverse("mfa_download_recovery_codes"))
         self.assertEqual(download.status_code, 200)
         self.assertIn("attachment", download["Content-Disposition"])
+        recovery_code = download.content.decode().split()[0]
         UserVisualPreference.objects.create(user=actor, mode="dark")
         self.client.logout()
         first_step = self.client.post(
@@ -1243,8 +1273,22 @@ class RenovacionCuentaTests(BaseUsuariosTestCase):
         self.assertEqual(authenticated.status_code, 302)
         self.assertIn("_auth_user_id", self.client.session)
         self.assertContains(self.client.get(reverse("Home")), 'data-mode="dark"')
-        deactivated = self.client.post(reverse("mfa_deactivate_totp"))
-        self.assertEqual(deactivated.status_code, 302)
+        deactivate_url = reverse("mfa_deactivate_totp")
+        self.assertRedirects(
+            self.client.post(deactivate_url),
+            reauthentication_url(deactivate_url),
+            fetch_redirect_response=False,
+        )
+        self.assertTrue(
+            Authenticator.objects.filter(user=actor, type=Authenticator.Type.TOTP).exists()
+        )
+        deactivated = self.client.post(
+            reverse("mfa_reauthenticate"),
+            {"code": recovery_code, "next": deactivate_url},
+        )
+        self.assertRedirects(
+            deactivated, reverse("mfa_index"), fetch_redirect_response=False
+        )
         self.assertFalse(
             Authenticator.objects.filter(
                 user=actor, type=Authenticator.Type.TOTP
