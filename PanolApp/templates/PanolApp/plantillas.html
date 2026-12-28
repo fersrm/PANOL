@@ -1,4 +1,26 @@
 {% extends 'PanolApp/base.html' %}
 {% block descripcion %}Pedidos privados que puedes cargar y revisar antes de volver a solicitar.{% endblock %}
 {% block acciones %}<a class="button" href="{% url 'panol:carrito' %}">Armar pedido</a>{% endblock %}
-{% block panol_content %}<section class="panel"><ul class="panol-list">{% for objeto in objetos %}<li><a href="{% url 'panol:plantilla' objeto.pk %}">{{ objeto.nombre }}</a> · {{ objeto.lineas.count }} selecciones</li>{% empty %}<li>No tienes pedidos guardados. Arma un carrito y guárdalo con un nombre.</li>{% endfor %}</ul></section>{% include 'PanolApp/paginacion.html' %}{% endblock %}
+{% block panol_content %}
+  {% if objetos %}
+    <ul class="saved-order-grid">
+      {% for objeto in objetos %}
+        <li>
+          <a class="panel saved-order-card" href="{% url 'panol:plantilla' objeto.pk %}">
+            <span class="kit-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4zM9 8h6m-6 3h6"/></svg>
+            </span>
+            <div>
+              <h2>{{ objeto.nombre }}</h2>
+              {% with cantidad=objeto.lineas.count %}<p>{{ cantidad }} selecci{{ cantidad|pluralize:"ón,ones" }}</p>{% endwith %}
+            </div>
+            {% include 'components/icons/chevron_derecha.html' %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <section class="panel empty-state"><h2>No tienes pedidos guardados</h2><p>Arma un carrito y guárdalo con un nombre.</p></section>
+  {% endif %}
+  {% include 'PanolApp/paginacion.html' %}
+{% endblock %}

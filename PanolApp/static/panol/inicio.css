@@ -12,7 +12,7 @@
 .inicio-simbolo.success { background: var(--success-soft); color: var(--success); }
 .inicio-simbolo.warning, .inicio-bajo-minimo.warning { background: var(--warning-soft); color: var(--warning); }
 .inicio-simbolo.danger { background: var(--danger-soft); color: var(--danger); }
-.inicio-simbolo.info, .inicio-info { background: var(--info-soft); color: var(--info); }
+.inicio-simbolo.info { background: var(--info-soft); color: var(--info); }
 .inicio-avatar { border-radius: 50%; font-weight: 650; font-size: .875rem; }
 .inicio-persona { display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
 .inicio-persona small { display: block; color: var(--muted); font-size: .875rem; font-weight: 400; }
@@ -30,15 +30,10 @@
 .inicio-filtros .text-link { display: inline-flex; align-items: center; min-height: 44px; }
 .inicio-tabla th, .inicio-tabla td, .inicio-accesos .activity-table :is(th, td) { padding: 10px 16px; }
 .inicio-tabla :is(th, td):first-child, .inicio-accesos .activity-table :is(th, td):first-child { padding-left: 24px; }
-:is(.inicio-tabla, .inicio-accesos .activity-table) tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface) 60%, var(--surface-muted)); }
-:is(.inicio-tabla, .inicio-accesos .activity-table) tbody tr:hover { background: var(--brand-soft); }
-.inicio-tabla tbody tr:last-child :is(th, td) { border-bottom: 1px solid var(--border); }
 .inicio-recuento { border-top: 0; padding-block: 10px; }
 .inicio-fecha, .inicio-folio { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .inicio-tabla a.inicio-folio { color: var(--brand); }
 .inicio-folio { display: inline-flex; align-items: center; min-height: 40px; }
-.inicio-badge { font-size: .875rem; }
-.inicio-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .inicio-vacio { text-align: center; }
 .inicio-estado:not(.inicio-estado-error) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .inicio-estado-error { color: var(--danger); margin: 0; }
@@ -115,7 +110,7 @@
   .inicio-tabla .inicio-avatar { display: none; }
   .inicio-tabla .inicio-fecha, .inicio-tabla .inicio-tabla-materiales { color: var(--muted); }
   .inicio-tabla .inicio-folio { min-height: 44px; }
-  .inicio-tabla .inicio-badge { font-size: .875rem; max-width: 100%; }
+  .inicio-tabla .status-badge { max-width: 100%; }
   .inicio-tabla .inicio-vacio { padding-block: 14px; }
   .inicio-dialog .dialog-heading { padding: 16px 16px 0; }
   .inicio-detalle-cuerpo { padding: 14px 16px 16px; }

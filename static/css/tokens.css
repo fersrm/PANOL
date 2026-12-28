@@ -39,6 +39,11 @@
   --overlay: rgb(24 37 54 / 48%);
   --shadow: 0 12px 40px rgb(24 37 54 / 12%);
   --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --panel-radius: 12px;
+  --panel-gap: 18px;
+  --panel-padding: clamp(16px, 2.1vw, 24px);
+  --table-row-alt: color-mix(in srgb, var(--surface) 60%, var(--surface-muted));
+  --table-row-hover: var(--brand-soft);
   --motion-fast: 140ms;
   --motion-panel: 220ms;
 }
@@ -68,4 +73,3 @@ html[data-mode="dark"] {
   --overlay: rgb(0 0 0 / 65%);
   --shadow: 0 12px 40px rgb(0 0 0 / 28%);
 }
-

@@ -2,9 +2,55 @@
 {% block descripcion %}Arma tu pedido. Guardarlo o enviarlo no reserva existencias.{% endblock %}
 {% block acciones %}<a class="button secondary" href="{% url 'panol:plantillas' %}">Mis pedidos guardados</a>{% if lineas %}<a class="button" href="{% url 'panol:enviar' %}">Solicitar préstamo</a>{% endif %}{% endblock %}
 {% block panol_content %}
-<section class="panel"><div class="table-region" role="region" aria-label="Mi carrito" tabindex="0"><table class="activity-table"><thead><tr><th>Selección</th><th>Composición guardada / cambios</th><th>Cantidad</th><th>Acción</th></tr></thead><tbody>{% for linea in lineas %}<tr><th scope="row">{{ linea.nombre }}{% if linea.kit_id %}<p class="text-muted">Kit</p>{% endif %}</th><td>{% if linea.kit_id %}{% for c in linea.composicion %}<p>{{ c.cantidad }} × {{ c.nombre }}</p>{% endfor %}{% if linea.cambio %}<strong class="text-warning">La composición cambió.</strong><p>Actual: {% for c in linea.kit.composicion %}{{ c.cantidad }} × {{ c.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}{% if not linea.kit.activo %}<strong class="text-warning">Kit deshabilitado: quítalo antes de enviar.</strong>{% endif %}{% elif not linea.articulo.activo or not linea.articulo.categoria.activo %}<strong class="text-warning">Artículo deshabilitado: quítalo antes de enviar.</strong>{% else %}{{ linea.articulo.disponible }} disponibles ahora{% endif %}</td><td><form method="post" class="panol-inline form-panel">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="linea" value="{{ linea.pk }}"><input type="hidden" name="accion" value="cantidad"><label class="sr-only" for="cantidad-{{ linea.pk }}">Cantidad de {{ linea.nombre }}</label><input id="cantidad-{{ linea.pk }}" type="number" name="cantidad" value="{{ linea.cantidad }}" min="1" max="9999" required><button class="button secondary" type="submit">Actualizar</button></form></td><td><form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="linea" value="{{ linea.pk }}"><input type="hidden" name="accion" value="quitar"><button class="button secondary" type="submit">Quitar</button></form></td></tr>{% empty %}<tr><td colspan="4">Tu carrito está vacío. Agrega artículos, kits o carga un pedido guardado.</td></tr>{% endfor %}</tbody></table></div>
+<section class="panel">
+  <div class="table-region" role="region" aria-label="Mi carrito" tabindex="0">
+    <table class="activity-table cart-table" role="table">
+      <thead role="rowgroup"><tr role="row"><th scope="col">Selección</th><th scope="col">Composición guardada / cambios</th><th scope="col">Cantidad</th><th scope="col">Acción</th></tr></thead>
+      <tbody role="rowgroup">
+        {% for linea in lineas %}
+          <tr role="row">
+            <th scope="row" role="rowheader">{{ linea.nombre }}{% if linea.kit_id %}<p><span class="badge brand">Kit</span></p>{% endif %}</th>
+            <td role="cell" class="cart-description">
+              {% if linea.kit_id %}
+                <ul class="cart-components">{% for c in linea.composicion %}<li>{{ c.cantidad }} × {{ c.nombre }}</li>{% endfor %}</ul>
+                {% if linea.cambio %}<strong class="text-warning">La composición cambió.</strong><p class="cell-note">Actual: {% for c in linea.kit.composicion %}{{ c.cantidad }} × {{ c.nombre }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+                {% if not linea.kit.activo %}<strong class="text-warning">Kit deshabilitado: quítalo antes de enviar.</strong>{% endif %}
+              {% elif not linea.articulo.activo or not linea.articulo.categoria.activo %}
+                <strong class="text-warning">Artículo deshabilitado: quítalo antes de enviar.</strong>
+              {% else %}
+                <span class="cell-note">{{ linea.articulo.disponible }} disponibles ahora</span>
+              {% endif %}
+            </td>
+            <td role="cell">
+              <span class="cart-mobile-label" aria-hidden="true">Cantidad</span>
+              <form method="post" class="panol-inline">
+                {% csrf_token %}
+                <input type="hidden" name="version" value="{{ version }}">
+                <input type="hidden" name="linea" value="{{ linea.pk }}">
+                <input type="hidden" name="accion" value="cantidad">
+                <label class="sr-only" for="cantidad-{{ linea.pk }}">Cantidad de {{ linea.nombre }}</label>
+                <input id="cantidad-{{ linea.pk }}" class="form-control inline-quantity" type="number" name="cantidad" value="{{ linea.cantidad }}" min="1" max="9999" required>
+                <button class="button secondary" type="submit">Actualizar</button>
+              </form>
+            </td>
+            <td role="cell">
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="version" value="{{ version }}">
+                <input type="hidden" name="linea" value="{{ linea.pk }}">
+                <input type="hidden" name="accion" value="quitar">
+                <button class="button secondary" type="submit">Quitar</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr role="row"><td colspan="4" role="cell" class="table-empty">Tu carrito está vacío. Agrega artículos, kits o carga un pedido guardado.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% if lineas %}<div class="panol-toolbar"><form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="accion" value="revisar"><button class="button secondary" type="submit">Confirmar composiciones actuales</button></form><form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ version }}"><input type="hidden" name="accion" value="vaciar"><button class="button secondary" type="submit">Vaciar carrito</button></form>{% if operador %}<a class="button" href="{% url 'panol:directo' %}">Entregar préstamo directo</a>{% endif %}</div>{% endif %}</section>
-{% if agregar.errors %}<div role="alert" class="panel">{{ agregar.errors }}</div>{% endif %}
+{% if agregar.errors %}<div role="alert" class="panel panol-errors">{{ agregar.errors }}</div>{% endif %}
 <section class="panel panol-catalog" aria-labelledby="catalogo-kits">
   <header class="panol-catalog-heading"><h2 id="catalogo-kits">Buscar kits</h2><span>{{ kits_catalogo.paginator.count }} kit{{ kits_catalogo.paginator.count|pluralize:"s" }}</span></header>
   <form method="get" class="panol-catalog-filter"><div><label for="kit-q">Nombre o código del kit</label><input id="kit-q" name="kit_q" value="{{ kit_buscar }}"></div><div class="panol-catalog-actions"><button class="button" type="submit">Buscar kits</button></div></form>

@@ -1,1 +1,25 @@
-<div class="table-region" role="region" aria-label="Movimientos de inventario" tabindex="0"><table class="activity-table"><thead><tr><th>Fecha / artículo</th><th>Movimiento</th><th>Disponible</th><th>No disponible</th><th>Pérdida</th><th>Operador / motivo</th></tr></thead><tbody>{% for objeto in objetos %}<tr><th scope="row">{{ objeto.fecha|date:'d/m/Y H:i' }}<p>{{ objeto.articulo.nombre }}</p></th><td>{{ objeto.tipo }}{% if objeto.prestamo %}<p><a href="{% url 'panol:prestamo' objeto.prestamo.pk %}">{{ objeto.prestamo }}</a></p>{% endif %}</td><td>{{ objeto.delta_disponible }}</td><td>{{ objeto.delta_no_disponible }}</td><td>{{ objeto.perdida }}</td><td>{{ objeto.actor }}<p>{{ objeto.motivo }}</p></td></tr>{% empty %}<tr><td colspan="6">No hay movimientos para mostrar.</td></tr>{% endfor %}</tbody></table></div>
+<div class="table-region" role="region" aria-label="Movimientos de inventario" tabindex="0">
+  <table class="activity-table">
+    <thead>
+      <tr>
+        <th scope="col">Fecha / artículo</th><th scope="col">Movimiento</th>
+        <th scope="col" class="cell-number">Disponible</th><th scope="col" class="cell-number">No disponible</th>
+        <th scope="col" class="cell-number">Pérdida</th><th scope="col">Operador / motivo</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for objeto in objetos %}
+        <tr>
+          <th scope="row">{{ objeto.articulo.nombre }}<p class="cell-note">{{ objeto.fecha|date:'d/m/Y H:i' }}</p></th>
+          <td>{{ objeto.tipo }}{% if objeto.prestamo %}<p><a href="{% url 'panol:prestamo' objeto.prestamo.pk %}">{{ objeto.prestamo }}</a></p>{% endif %}</td>
+          <td class="cell-number">{{ objeto.delta_disponible }}</td>
+          <td class="cell-number">{{ objeto.delta_no_disponible }}</td>
+          <td class="cell-number">{{ objeto.perdida }}</td>
+          <td>{{ objeto.actor }}<p class="cell-note">{{ objeto.motivo }}</p></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="table-empty">No hay movimientos para mostrar.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -10,7 +10,7 @@
             <small>{% if documentos_prestamos %}Beneficiario{% else %}{{ documento.get_tipo_display }}{% endif %}</small>
           </span>
         </p>
-        {% include 'PanolApp/inicio_estado.html' %}
+        {% include 'PanolApp/estado_documento.html' with documento=documento es_prestamo=documentos_prestamos only %}
       </div>
       <dl class="inicio-fechas">
         {% if documentos_prestamos %}
@@ -38,6 +38,6 @@
   <td role="cell" class="inicio-tabla-persona"><span class="inicio-persona"><span class="inicio-avatar" aria-hidden="true">{{ persona.first_name|default:persona.username|slice:":1"|upper }}{{ persona.last_name|slice:":1"|upper }}</span>{{ persona.get_full_name|default:persona.username }}</span></td>
   <td role="cell" class="inicio-tabla-materiales">{{ materiales.0.nombre|default:"—" }}{% if materiales|length > 1 %} <small class="text-muted">+{{ materiales|length|add:"-1" }}</small>{% endif %}</td>
   <td role="cell" class="inicio-fecha"><span class="inicio-movil-campo">{% if documentos_prestamos %}Vencimiento{% else %}Ingreso{% endif %} · </span>{{ fecha|date:"d/m/Y" }}</td>
-  <td role="cell" class="inicio-tabla-estado">{% include 'PanolApp/inicio_estado.html' %}</td>
+  <td role="cell" class="inicio-tabla-estado">{% include 'PanolApp/estado_documento.html' with documento=documento es_prestamo=documentos_prestamos only %}</td>
 </tr>
 {% endwith %}

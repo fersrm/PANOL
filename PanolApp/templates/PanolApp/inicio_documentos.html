@@ -41,10 +41,10 @@
           {% for documento in documentos_filas %}
             {% if documentos_prestamos %}
               {% url 'panol:prestamo' documento.pk as ficha %}
-              {% include 'PanolApp/inicio_fila.html' with persona=documento.beneficiario fecha=documento.fecha_limite estado=documento.estado %}
+              {% include 'PanolApp/inicio_fila.html' with persona=documento.beneficiario fecha=documento.fecha_limite %}
             {% else %}
               {% url 'panol:solicitud' documento.pk as ficha %}
-              {% include 'PanolApp/inicio_fila.html' with persona=documento.propietario fecha=documento.creada estado=documento.get_estado_display %}
+              {% include 'PanolApp/inicio_fila.html' with persona=documento.propietario fecha=documento.creada %}
             {% endif %}
           {% empty %}
             <tr role="row"><td colspan="5" class="inicio-vacio">No hay documentos para estos filtros.</td></tr>

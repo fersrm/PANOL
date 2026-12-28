@@ -2,6 +2,7 @@
   position: fixed;
   inset: 68px 8px auto auto;
   z-index: 90;
+  pointer-events: none;
   display: grid;
   gap: 8px;
   width: min(410px, calc(100% - 16px));
@@ -11,6 +12,7 @@
 }
 .notifications:empty, .notifications:not(:has(.toast)) { display: none; }
 .toast {
+  pointer-events: auto;
   --toast-ink: var(--info);
   --toast-fill: var(--info-soft);
   display: grid;
