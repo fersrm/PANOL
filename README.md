@@ -37,7 +37,7 @@ Sin instalar el esquema, Inicio informa que el resumen del pañol no está dispo
 
 ## Instalar
 
-Versión verificada: **Python 3.12.16 y Django 5.2.19 LTS**. `.python-version` registra el runtime esperado; no actualiza automáticamente un Python ya instalado. Clona el proyecto:
+Versión verificada: **Python 3.12.16 y Django 5.2.20 LTS**. `.python-version` registra el runtime esperado; no actualiza automáticamente un Python ya instalado. Clona el proyecto:
 
 ```bash
 git clone --depth 1 --single-branch --branch main https://github.com/fersrm/PANOL.git
@@ -56,9 +56,9 @@ python -m pip check
 
 En Windows comprueba primero `py -3.12 --version`: debe indicar 3.12.16. Crea el entorno con `py -3.12 -m venv .venv` y actívalo con `.\.venv\Scripts\Activate.ps1`. Después ejecuta los mismos comandos de instalación y comprobación de dependencias. Si usas uv para obtener el runtime parcheado, `uv venv --python 3.12.16 --seed .venv` prepara el entorno; no copies entornos de otros equipos.
 
-Para actualizar una instalación existente, conserva el entorno anterior y valida uno nuevo antes de sustituirlo. En esta copia la corrección se comprobó en `.venv-produccion` (Python 3.12.16); `.venv` quedó intacto. Para usar el nuevo entorno local: `.\.venv-produccion\Scripts\Activate.ps1`. Este cambio de entorno no aplica migraciones ni cambia la base de datos.
+Para actualizar una instalación existente, conserva el entorno anterior y valida uno nuevo antes de sustituirlo. Instala el lock con hashes en el nuevo entorno y ejecuta `pip check`. Las migraciones se gestionan como un paso aparte según la sección de instalación del esquema.
 
-El runtime local descargado para ese entorno está en `.work-panol/python`; consérvalo mientras uses `.venv-produccion`, o recrea el entorno sobre una instalación estable de Python 3.12.16. Ninguno de esos directorios se publica en Git.
+Si tu entorno local usa el runtime descargado en `.work-panol/python`, conserva ese directorio mientras lo uses o recrea el entorno sobre una instalación estable de Python 3.12.16. Los entornos virtuales y el runtime local quedan fuera de Git.
 
 `requirements.txt` fija 52 paquetes de aplicación, herramientas, opcionales y transitivas, con hashes SHA-256 de sus distribuciones de PyPI para Windows/Linux. Conserva los hashes al actualizar; `pip freeze` por sí solo no los regenera. Tailwind 4.3.0 usa un binario standalone, sin npm/Node.js. Su CSS compilado se conserva en `theme/static/css/dist/styles.css`.
 
@@ -114,7 +114,7 @@ Django envía `Cache-Control: no-store` en HTML y respuestas sensibles. Si Nginx
 
 ### Confirmación de acceso en 2FA
 
-allauth 65.22.1 pide confirmar el acceso al activar o desactivar TOTP y al generar nuevos códigos de recuperación, incluso tras un inicio de sesión reciente. Pañol admite la contraseña y, si ya tienes MFA, un código de la aplicación autenticadora o un código de recuperación.
+allauth 65.23.4 pide confirmar el acceso al activar o desactivar TOTP y al generar nuevos códigos de recuperación, incluso tras un inicio de sesión reciente. Pañol admite la contraseña y, si ya tienes MFA, un código de la aplicación autenticadora o un código de recuperación.
 
 ## Instalación del esquema y cuenta inicial
 

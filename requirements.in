@@ -1,9 +1,9 @@
-# Entradas revisadas el 2026-11-19, Python 3.12; ver docs/DEPENDENCIAS.md.
+# Entradas revisadas el 2026-12-29, Python 3.12; ver docs/DEPENDENCIAS.md.
 # Generar requirements.txt con pip-tools aislado, hashes y sin extras activos nuevos.
 
 # AplicaciÃ³n y autenticaciÃ³n (MFA TOTP/recuperaciÃ³n, sin WebAuthn activo)
-Django==5.2.19
-django-allauth[mfa]==65.22.1
+Django==5.2.20
+django-allauth[mfa]==65.23.4
 django-crispy-forms==2.7
 crispy-tailwind==1.0.3
 django-csp==4.0
@@ -53,7 +53,7 @@ qrcode==8.2
 requests==2.34.2
 rich==15.0.0
 six==1.17.0
-sqlparse==0.6.0
+sqlparse==0.6.1
 text-unidecode==1.3
 tzdata==2026.4
 urllib3==2.8.0
