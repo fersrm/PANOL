@@ -1,10 +1,21 @@
 # Pañol de informática
 
-Plataforma Django para inventario por cantidades, kits de materiales, carritos personales guardados, solicitudes de docentes/estudiantes, préstamos y devoluciones parciales. Conserva los usuarios, cargos, allauth/MFA, navegación, diseño y modo claro/oscuro de la base. Idioma `es-cl`, zona `America/Santiago`.
+Aplicación Django para gestionar el préstamo de materiales de un pañol de informática. Permite controlar existencias, armar kits, solicitar materiales y registrar entregas y devoluciones parciales. La interfaz está disponible en modo claro y oscuro, en español de Chile y con zona horaria `America/Santiago`.
+
+![Inicio del Pañol con indicadores y una tabla de solicitudes y préstamos](readme-media/inicio.webp)
+
+*Inicio del Pañol en modo claro. Las capturas se generaron con datos ficticios.*
+
+## Pantallas
+
+| Inventario | Mi carrito |
+| --- | --- |
+| [![Inventario con existencias, mínimos y búsqueda por categoría](readme-media/inventario.webp)](readme-media/inventario.webp) | [![Carrito en modo oscuro con artículos seleccionados y búsqueda de kits](readme-media/carrito.webp)](readme-media/carrito.webp) |
+| Consulta las cantidades disponibles y detecta artículos bajo el mínimo. | Busca kits y artículos y arma un pedido para enviar o reutilizar. |
 
 ## Uso del pañol
 
-ADMIN y MANAGER administran inventario, kits, solicitudes, entregas y devoluciones. RESTRICTED prepara carritos, guarda pedidos para repetirlos y consulta solo sus solicitudes/préstamos. Los kits agrupan componentes del inventario; no llevan un segundo stock. Docente/estudiante es el tipo del pedido y no añade un cargo ni una cuenta distinta.
+**ADMIN** y **MANAGER** administran inventario, kits, solicitudes, entregas y devoluciones. **RESTRICTED** prepara carritos, guarda pedidos para repetirlos y consulta sus propias solicitudes y préstamos. Los kits usan las existencias de sus componentes. Docente y estudiante son tipos de solicitud.
 
 1. En **Catálogos del pañol**, registra una categoría. Áreas/carreras/asignaturas son opcionales.
 2. En **Inventario**, registra artículos y cantidades iniciales. Para cambiar cantidades después, usa **Ajustar existencias** con motivo.
@@ -13,31 +24,19 @@ ADMIN y MANAGER administran inventario, kits, solicitudes, entregas y devolucion
 5. Un operador aprueba o rechaza la solicitud. **Aprobar no reserva ni descuenta**. **Confirmar entrega** crea el préstamo y descuenta todo de forma atómica. También puede entregar un préstamo directo desde su carrito a una cuenta habilitada.
 6. **Registrar devolución** admite recepciones parciales por artículo. Solo las unidades utilizables vuelven a disponibles; daños quedan separados y pérdidas como incidencias justificadas, sin sanciones automáticas.
 
-Inicio conserva la tabla de actividad de usuarios, permanece primero en el menú y muestra cifras reales: globales para operadores y propias para solicitantes. Movimientos conserva operador, fecha, motivo y documento de origen. No se incluyen datos/cuentas iniciales del ZIP externo ni solicitudes públicas sin cuenta.
+En **Inicio** puedes filtrar la tabla de documentos desde los indicadores y abrir un resumen de cada solicitud o préstamo pulsando su folio. Los operadores ven cifras globales y los solicitantes ven las de sus propios documentos. **Movimientos** registra el operador, la fecha, el motivo y el documento de origen de cada movimiento.
 
 Si olvidaste tu contraseña, usa la ayuda del login y comunícate con el administrador de la plataforma. Este proyecto no envía enlaces de recuperación por correo; las URLs antiguas muestran la misma orientación y no aceptan restablecimientos por token. El administrador autorizado conserva la acción de restablecimiento del listado de usuarios. El menú de cuenta incluye perfil, seguridad y cierre de sesión, sin acceso a correo electrónico. El cambio de tu propia contraseña con sesión y MFA siguen disponibles.
 
 ### Seguimiento académico y búsqueda
 
-Mi carrito permite buscar artículos por nombre/código y filtrar por categoría, con resultados paginados y búsqueda separada de kits. En **Catálogos del pañol → Asignaturas → Equipamiento**, una cuenta con cargo ADMIN configura el equipamiento previsto y los docentes de cada carrera/asignatura/período. También puede entrar por la pestaña **Equipamiento por asignatura**. Los docentes elegibles son cuentas activas con cargo RESTRICTED; los registros históricos se conservan aunque cambie su cargo. Los docentes se seleccionan desde cuentas habilitadas; no se crea un cargo nuevo.
+En **Mi carrito** puedes buscar artículos por nombre o código y filtrar por categoría. Los resultados están paginados y los kits tienen su propio buscador. En **Catálogos del pañol → Asignaturas → Equipamiento**, una cuenta con cargo **ADMIN** configura el equipamiento previsto y los docentes de cada carrera, asignatura y período. También puede entrar por la pestaña **Equipamiento por asignatura**. Las cuentas activas con cargo **RESTRICTED** se pueden asignar como docentes. Los registros históricos se conservan si cambia su cargo.
 
-Los informes distinguen solicitudes de docentes/estudiantes, unidades y entregas reales. Permiten filtrar por 0, 1, 2, 3, 4, 5 o más solicitudes, revisar adicionales y consultar inactividad por semanas/meses/años. Los artículos adicionales están permitidos. Una solicitud académica conserva su contexto y pauta histórica; los pedidos generales sin contexto siguen disponibles.
-
-La migración aditiva `PanolApp/0002_articulo_creada_solicitud_contexto_docencia_and_more.py` debe instalarse, tras respaldo y autorización de la base de destino, antes de usar esta versión. Las solicitudes anteriores conservan Profesor como texto histórico sin vinculación automática. La antigüedad de artículos heredados permanece desconocida. Implementación local verificada con datos ficticios; esta entrega no aplica la migración a bases existentes ni publica el cambio.
-
-### Instalar el nuevo esquema en una base existente
-
-La migración `PanolApp/0001_initial.py` está incluida y fue ensayada con datos ficticios en SQLite temporal. No se ha aplicado a la base local existente por esta entrega. Después de respaldar y elegir explícitamente la base de destino, usa el entorno configurado:
-
-```powershell
-.\.venv\Scripts\python.exe manage.py migrate
-```
-
-Sin instalar el esquema, Inicio informa que el resumen del pañol no está disponible; no muestra cifras ficticias. No copies la base de datos del sistema Flask. Revertir la migración elimina datos del módulo: para una instalación con uso real, coordina restauración de código y respaldo.
+Los informes para **ADMIN** distinguen solicitudes de docentes y estudiantes, unidades solicitadas y entregas realizadas. En **Uso por asignatura** y **Adicionales**, los filtros siguen el orden período → carrera → asignatura → docente. También se puede consultar la frecuencia de solicitudes y la inactividad de artículos por semanas, meses o años. Cada solicitud académica conserva su contexto y la pauta vigente al enviarla. Los pedidos pueden incluir artículos adicionales y también se pueden hacer pedidos generales sin contexto académico.
 
 ## Instalar
 
-Versión verificada: **Python 3.12.16 y Django 5.2.20 LTS**. `.python-version` registra el runtime esperado; no actualiza automáticamente un Python ya instalado. Clona el proyecto:
+La versión verificada usa **Python 3.12.16 y Django 5.2.20 LTS**. El archivo [`.python-version`](.python-version) registra la versión esperada de Python. Para clonar el proyecto, ejecuta:
 
 ```bash
 git clone --depth 1 --single-branch --branch main https://github.com/fersrm/PANOL.git
@@ -58,9 +57,7 @@ En Windows comprueba primero `py -3.12 --version`: debe indicar 3.12.16. Crea el
 
 Para actualizar una instalación existente, conserva el entorno anterior y valida uno nuevo antes de sustituirlo. Instala el lock con hashes en el nuevo entorno y ejecuta `pip check`. Las migraciones se gestionan como un paso aparte según la sección de instalación del esquema.
 
-Si tu entorno local usa el runtime descargado en `.work-panol/python`, conserva ese directorio mientras lo uses o recrea el entorno sobre una instalación estable de Python 3.12.16. Los entornos virtuales y el runtime local quedan fuera de Git.
-
-`requirements.txt` fija 52 paquetes de aplicación, herramientas, opcionales y transitivas, con hashes SHA-256 de sus distribuciones de PyPI para Windows/Linux. Conserva los hashes al actualizar; `pip freeze` por sí solo no los regenera. Tailwind 4.3.0 usa un binario standalone, sin npm/Node.js. Su CSS compilado se conserva en `theme/static/css/dist/styles.css`.
+[`requirements.txt`](requirements.txt) fija las dependencias directas y transitivas, con hashes de sus distribuciones. Tailwind 4.3.0 usa un binario standalone y su CSS compilado se versiona en `theme/static/css/dist/styles.css`.
 
 ## Configuración de cada instalación
 
@@ -125,9 +122,9 @@ python manage.py migrate
 python manage.py createsuperuser
 ```
 
-Los cargos se representan con `UsuarioApp.Position` y el perfil relaciona la cuenta con su cargo. Las acciones administrativas y Registro exigen cargo incluso al superusuario; configura el cargo ADMIN del operador desde el administrador Django en `/admin/`. No hay cuentas ni contraseñas iniciales incluidas.
+En el administrador Django (`/admin/`), crea un cargo con código **ADMIN** y asígnalo al perfil de la cuenta operadora. **Registro** y el seguimiento académico comprueban el cargo asignado en el perfil.
 
-Para una base existente, respalda y ensaya las migraciones antes de aplicarlas. Está disponible `python manage.py verificar_actualizacion_allauth --help` para conocer el preflight de actualización.
+Para actualizar una base existente, respalda la base y ensaya la actualización en una copia. Revisa las migraciones pendientes con `python manage.py migrate --plan` y aplica las previstas en la base de destino con `python manage.py migrate`. Las migraciones de [PanolApp](PanolApp/migrations/) crean las tablas del pañol e incorporan el seguimiento académico. Las solicitudes anteriores conservan el campo Profesor como texto histórico. Para revisar una actualización de allauth, consulta `python manage.py verificar_actualizacion_allauth --help`.
 
 Para iniciar desarrollo con el `.env` HTTP descrito arriba:
 
@@ -137,7 +134,7 @@ python manage.py runserver
 
 ## CI y verificación local
 
-La verificación usa `core.test_settings` y nunca la base de desarrollo. El workflow [CI Django](.github/workflows/ci.yml) se ejecutará en push a `main`, pull requests hacia `main` y ejecución manual, una vez publicado. Usa Ubuntu 24.04/Python 3.12.16, instalación con hashes, `pip check` y los comandos siguientes. Las acciones están fijadas por SHA, con permisos de lectura y checkout sin credenciales persistentes. No realiza despliegues ni necesita secretos de producción.
+El workflow [CI Django](.github/workflows/ci.yml) se ejecuta en cada push a `main`, en pull requests hacia `main` y bajo ejecución manual. Usa Ubuntu 24.04 y Python 3.12.16, instala dependencias con hashes y ejecuta `pip check` y las comprobaciones siguientes con `core.test_settings`.
 
 ```bash
 python manage.py check --settings=core.test_settings
@@ -145,7 +142,7 @@ python manage.py makemigrations --check --dry-run --settings=core.test_settings
 python manage.py test UsuarioApp homeApp PanolApp --noinput --settings=core.test_settings
 ```
 
-`core.test_settings` usa SQLite en memoria, correo y caché locales, y archivos temporales. La suite local verificada contiene 158 pruebas, incluidas las regresiones de CSP y caché HTTP, reautenticación MFA, recuperación administrativa sin correo, concurrencia y migración/reversión ficticia. Puedes consultar las ejecuciones de cada commit en [CI Django](https://github.com/fersrm/PANOL/actions/workflows/ci.yml).
+`core.test_settings` usa SQLite en memoria, correo y caché locales y archivos temporales. La suite cubre permisos del pañol, inventario, préstamos, devoluciones, seguimiento académico y regresiones de la base. [Historial de ejecuciones](https://github.com/fersrm/PANOL/actions/workflows/ci.yml).
 
 ## Preparar el servidor
 
@@ -169,4 +166,4 @@ python manage.py tailwind --settings=core.test_settings build
 
 Conserva las raíces de fuentes en `theme/static_src/src/styles.css` y versiona el CSS compilado. Cambiar valores de colores existentes no exige compilar.
 
-Se versionan código, migraciones, pruebas, dependencias y estáticos. Se excluyen `.env`, bases, archivos personales, entornos, cachés, binarios descargados y `staticfiles/`. Por decisión del propietario, docs/specs/prompts, instrucciones SDD y skills locales se conservan en el equipo y quedan fuera del seguimiento. Este README corresponde al pañol de informática y no incluye propuestas ni capturas de diseño de la base original.
+El README y sus capturas en `readme-media/` se versionan juntos. Los archivos de configuración de cada instalación, bases de datos, archivos subidos y documentos internos del proyecto se mantienen fuera del repositorio.
